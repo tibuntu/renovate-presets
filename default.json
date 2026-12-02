@@ -7,7 +7,8 @@
      ":timezone(Europe/Berlin)",
      ":enablePreCommit",
      "abandonments:recommended",
-     "helpers:pinGitHubActionDigests"
+     "helpers:pinGitHubActionDigests",
+     ":reviewer(tibuntu)"
   ],
   "prFooter": "",
   "addLabels": ["{{{manager}}}", "{{{updateType}}}"],
