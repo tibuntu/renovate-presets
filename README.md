@@ -10,7 +10,7 @@ Parameterized presets take args in parentheses: `:name(arg0, arg1)`.
 
 | Preset | Use case | Usage example |
 |---|---|---|
-| `default` | Baseline every repo should extend: `config:recommended`, dependency dashboard, no rate limiting, `group:recommended`, `renovate` + manager + update-type labels, Europe/Berlin timezone, pre-commit, empty PR footer, semantic commits, abandonment detection (`abandonments:recommended`, 1 year) with exemptions for slow-releasing tooling, GitHub Actions pinned to commit digests, `tibuntu` requested as reviewer. | `"extends": ["github>tibuntu/renovate-presets"]` |
+| `default` | Baseline every repo should extend: `config:recommended`, dependency dashboard, no rate limiting, `group:recommended`, `renovate` + manager + update-type labels, Europe/Berlin timezone, pre-commit, empty PR footer, semantic commits, abandonment detection (`abandonments:recommended`, 1 year) with exemptions for slow-releasing tooling, GitHub Actions pinned to commit digests, `tibuntu` requested as reviewer, fix PRs for known vulnerabilities from osv.dev (npm, PyPI, Go, Maven, …; not Docker, Helm or GitHub Actions). | `"extends": ["github>tibuntu/renovate-presets"]` |
 | `automerge` | Auto-merge non-major updates (minor/patch/digest/pin/pinDigest/lockFileMaintenance) via PR once required checks pass; majors and 0.x minors stay manual. npm and PyPI releases must be 3 days old first. | `"extends": ["github>tibuntu/renovate-presets:automerge"]` |
 | `groupDevDependencies` | Collapse all dev dependency bumps (npm `devDependencies`, Python `dependency-groups` and uv/PDM dev-dependencies) into one PR to cut tooling churn. | `"extends": ["github>tibuntu/renovate-presets:groupDevDependencies"]` |
 | `semanticCommitType` | Force a commit type for some/all packages. `arg0` = package matcher (`*` = all), `arg1` = commit type. | global: `:semanticCommitType(*, fix)` · one package: `:semanticCommitType(eslint, fix)` |
@@ -38,6 +38,17 @@ keeping the tag as a comment: `uses: actions/checkout@<sha> # v7`. A moved or hi
 no longer change what a workflow runs. Expect one pin PR per repo on first run, then digest updates
 alongside version updates; with `automerge`, both merge on their own. Workflow container images are
 not pinned.
+
+`osvVulnerabilityAlerts` checks dependencies against [osv.dev](https://osv.dev) and raises a
+`[SECURITY]` PR as soon as a fixed version exists, outside any schedule and without the
+`automerge` preset's release-age gate (with `automerge`, a minor or patch fix merges once CI
+passes). It only covers the npm, pypi, go, maven, gradle-version, clojure, crate, nuget,
+packagist, rubygems, hex and hackage datasources, so it does nothing for Docker images, Helm
+charts, GitHub Actions or other `github-releases` dependencies. Renovate marks it experimental. Each run
+downloads the OSV database for the ecosystems it queries (about 30 MiB compressed for npm, 85 MiB
+for all of them at once), so a self-hosted Renovate should set `OSV_OFFLINE_DATABASE_FORMAT=split`
+or keep `OSV_OFFLINE_ROOT_DIR` on a persistent volume. A repo can opt out with
+`"osvVulnerabilityAlerts": false`.
 
 Every PR requests a review from `tibuntu` (`:reviewer(tibuntu)`). Renovate runs as a GitHub App,
 so its PRs are not authored by a personal account; the review request is what puts them on

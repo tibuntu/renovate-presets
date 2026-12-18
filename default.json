@@ -11,6 +11,7 @@
      ":reviewer(tibuntu)"
   ],
   "prFooter": "",
+  "osvVulnerabilityAlerts": true,
   "addLabels": ["{{{manager}}}", "{{{updateType}}}"],
   "semanticCommits": "enabled",
   "packageRules": [
